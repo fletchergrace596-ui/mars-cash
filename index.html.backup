@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mars Cash - Earn Rewards</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* টোস্ট অ্যালার্ট মেসেজ পজিশন */
+        .live-alert-toast {
+            position: fixed; top: 20px; left: 20px; background: #24d16c; color: #000;
+            padding: 15px 25px; border-radius: 8px; font-weight: bold; font-size: 14px;
+            box-shadow: 0 4px 15px rgba(36,209,108,0.4); z-index: 10000;
+            display: flex; align-items: center; gap: 10px; animation: slideInToast 0.4s ease-out;
+        }
+        @keyframes slideInToast {
+            from { transform: translateX(-120%); } to { transform: translateX(0); }
+        }
+        
+        /* পাসওয়ার্ড শো হাইড */
+        .pass-input-wrapper { position: relative; width: 100%; }
+        .toggle-password-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #637b6b; }
+        
+        /* সুন্দর কাস্টম লগইন বক্স (centered inside hero-split-container) */
+        .hero-register-right {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            width: 100%;
+            max-width: 400px;
+            background: #090f0b !important; border: 1px solid #1c3224 !important;
+            border-radius: 12px !important; padding: 30px !important;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 15px rgba(36, 209, 108, 0.05) !important;
+        }
+        .hero-register-right h3 {
+            font-size: 20px !important; color: #fff !important; margin-bottom: 20px !important;
+            text-align: center; font-weight: 700; border-bottom: 1px solid #1c3224; padding-bottom: 12px;
+        }
+        .reg-input-group { margin-bottom: 18px !important; }
+        .reg-input-group label { font-size: 11px !important; color: #24d16c !important; margin-bottom: 8px !important; display: block; font-weight: 600; }
+        .reg-input-group input { background: #050806 !important; border: 1px solid #14241a !important; border-radius: 6px !important; color: #fff !important; padding: 12px !important; font-size: 14px !important; }
+        .reg-submit-btn { background: #24d16c !important; color: #000 !important; font-weight: 700 !important; border-radius: 6px !important; padding: 12px !important; margin-top: 5px; }
+        .google-login-btn {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            width: 100%; padding: 12px; background: rgba(255,255,255,0.03); color: #ffffff;
+            border: 1px solid #14241a; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 12px; font-size: 13px;
+        }
+
+        /* চলন্ত লাইভ আর্নিং নোটিশ বার (Marquee) */
+        .live-ticker-wrap {
+            background: #160e85; border: 1px solid #200d72; padding: 10px;
+            border-radius: 8px; margin-bottom: 20px; display: none; overflow: hidden;
+            white-space: nowrap; box-shadow: inset 0 0 10px rgba(184, 22, 22, 0.877);
+        }
+        .live-ticker-wrap marquee { color: #24d16c; font-weight: bold; font-size: 14px; }
+
+        /* উইথড্র মেথড গ্রিড */
+        .withdraw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; margin-top: 20px; }
+        .withdraw-card { background: #6c0794; border: 1px solid #14241a; padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .withdraw-card:hover { border-color: #24d16c; background: #0c140f; transform: translateY(-3px); }
+        .withdraw-card i { font-size: 28px; color: #24d16c; margin-bottom: 10px; display: block; }
+        .withdraw-card span { font-weight: bold; color: #fff; font-size: 13px; }
+
+        /* প্রফেশনাল কামিং সুন স্ক্রিন */
+        .coming-soon-tab-box {
+            text-align: center; padding: 60px 20px; background: #2e9e54;
+            border: 1px solid #14241a; border-radius: 12px; margin-top: 20px;
+        }
+        .coming-soon-tab-box i { font-size: 48px; color: #f2a93b; margin-bottom: 15px; }
+        .coming-soon-tab-box h2 { color: #fff; font-size: 26px; margin-bottom: 10px; }
+        .coming-soon-tab-box p { color: #637b6b; font-size: 14px; }
+
+        /* এডমিন ফুটার স্টাইল */
+        .admin-footer {
+            text-align: center; padding: 25px; margin-top: 5px;
+            border-top: 1px solid #14241a; color: #435e4d; font-size: 13px; font-weight: 500;
+        }
+        .admin-footer span { color: #24d16c; font-weight: bold; }
+
+        .nav-right-controls { display: flex; align-items: center; gap: 15px; }
+        .notification-bell-btn { background: #ad167b; border: 1px solid #14241a; color: #637b6b; padding: 10px 14px; border-radius: 6px; cursor: pointer; position: relative; font-size: 16px; }
+        .notification-bell-btn.active { color: #24d16c; border-color: #24d16c; }
+        .bell-dot { position: absolute; top: 6px; right: 8px; width: 8px; height: 8px; background: #ff4a4a; border-radius: 50%; display: none; }
+        .empty-offers-box { padding: 30px; text-align: center; background: #267248; border: 1px dashed #14241a; border-radius: 8px; margin-top: 15px; }
+    </style>
+</head>
+<body class="not-logged-in">
+
+    <div id="preloader">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="bonusToastAlert" style="display: none;"></div>
+
+    <div id="comingSoonModal" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <i class="fa-solid fa-hourglass-half modal-icon"></i>
+            <h2>Wall Coming Soon</h2>
+            <p>We are currently integrating this offer provider. Stay tuned!</p>
+            <button class="modal-close-btn" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        
+        <aside class="sidebar">
+            <div class="logo">Mars<span> Cash</span></div>
+            
+            <div class="menu-group">
+                <h3>EARN REWARDS</h3>
+                <a href="javascript:void(0)" id="menuEarn" class="active" onclick="switchTab('earn'); return false;"><i class="fa-solid fa-dollar-sign"></i> Earn</a>
+                <a href="javascript:void(0)" id="menuOffers" onclick="switchTab('offers'); return false;"><i class="fa-solid fa-tags"></i> Offers <span class="badge-beta">BETA</span></a>
+                <a href="javascript:void(0)" id="menuAutoEarn" onclick="switchTab('autoearning'); return false;"><i class="fa-solid fa-robot"></i> Auto Earn</a>
+                <a href="javascript:void(0)" id="menuSocial" onclick="switchTab('social'); return false;"><i class="fa-solid fa-share-nodes"></i> Social Rewards <span class="badge-new">NEW</span></a>
+            </div>
+            
+            <div class="menu-group">
+                <h3>EXTRA REWARDS</h3>
+                <a href="javascript:void(0)" id="menuPromo" onclick="switchTab('promo'); return false;"><i class="fa-solid fa-ticket"></i> Promocodes</a>
+                <a href="javascript:void(0)" id="menuBoxes" onclick="switchTab('boxes'); return false;"><i class="fa-solid fa-box-open"></i> Boxes</a>
+                <a href="javascript:void(0)" id="menuGiveaways" onclick="switchTab('giveaways'); return false;"><i class="fa-solid fa-gift"></i> Giveaways</a>
+                <a href="javascript:void(0)" id="menuRewards" onclick="switchTab('rewards'); return false;"><i class="fa-solid fa-award"></i> Rewards</a>
+            </div>
+            
+            <div class="menu-group" id="sidebarCashierGroup">
+                <h3>CASHIER</h3>
+                <a href="javascript:void(0)" id="menuWithdraw" onclick="switchTab('withdraw'); return false;"><i class="fa-solid fa-wallet"></i> Withdraw <span class="badge-bonus">BONUS</span></a>
+                <a href="javascript:void(0)" id="menuHistory" onclick="switchTab('history'); return false;"><i class="fa-solid fa-history"></i> Transactions</a>
+            </div>
+            
+            <div class="menu-group">
+                <h3>OTHER</h3>
+                <a href="javascript:void(0)" id="menuLeaderboard" onclick="switchTab('leaderboard'); return false;"><i class="fa-solid fa-trophy"></i> Leaderboard</a>
+                <a href="javascript:void(0)" id="menuAffiliates" onclick="switchTab('affiliates'); return false;"><i class="fa-solid fa-users"></i> Affiliates</a>
+                <a href="javascript:void(0)" id="menuAccount" onclick="switchTab('account'); return false;" style="display: none;"><i class="fa-solid fa-user-gear"></i> My Account</a>
+            </div>
+        </aside>
+
+        <div class="center-container">
+            <header class="top-navbar">
+                <div class="nav-space"></div>
+                <div class="nav-right-controls">
+                    <div class="points-badge" id="navBalanceBadge" style="display: none;"><i class="fa-solid fa-dollar-sign text-green"></i> <span id="navBalance">0.00</span> <span class="pts-lbl">USD</span></div>
+                    
+                    <button class="notification-bell-btn" id="navNotificationBtn" onclick="checkNotifications()">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="bell-dot" id="navBellDot"></span>
+                    </button>
+
+                    <button class="account-profile-btn" id="navAuthBtn" onclick="handleTopNavAuthClick()"><i class="fa-solid fa-user"></i> LOGIN / SIGN-UP</button>
+                </div>
+            </header>
+
+            <main class="content-area">
+
+                <div class="live-ticker-wrap" id="liveTickerBar">
+                    <marquee scrollamount="5" behavior="scroll" direction="left">
+                        ⚡ LIVE EARNINGS: Alpha_Earn just made +$1.25 from Offerwall! &nbsp;&nbsp;&nbsp;&nbsp; 🚀 CryptoKing completed survey for +$0.40! &nbsp;&nbsp;&nbsp;&nbsp; 🔥 User_783 redeemed cashout of +$5.00 via Litecoin! &nbsp;&nbsp;&nbsp;&nbsp; 💎 Rahat_99 completed task for +$0.80!
+                    </marquee>
+                </div>
+                
+                <div id="tabEarn" class="tab-content">
+                    
+                    <div class="hero-split-container">
+                        <div class="hero-banner-left">
+                            <h1>Earn reward for testing apps, game & Survey</h1>
+                            <p>Mars Cash makes earning rewards effortless and secure. Complete fun tasks, play games, and take survey to earn points you can redeem anytime, anywhere.</p>
+                            
+                            <button class="start-btn" id="heroStartBtn" onclick="redirectToLoginForm()">START EARNING NOW</button>
+                            
+                            <div class="live-stats">
+                                <div class="stat"><i class="fa-solid fa-users"></i> <span>640,373+</span> Total User</div>
+                                <div class="stat"><i class="fa-solid fa-check"></i> <span>715,336+</span> Complete Offer</div>
+                                <div class="stat"><i class="fa-solid fa-dollar-sign"></i> <span>$140,507+</span> Total Earned</div>
+                            </div>
+                        </div>
+
+                        <div class="hero-register-right" id="regForm">
+                            <div class="auth-card">
+                                <div class="auth-card-header">
+                                    <span class="auth-label">SIGN UP</span>
+                                    <h3>Create your account</h3>
+                                    <p>Join Mars Cash and start earning rewards with a premium secure login experience.</p>
+                                </div>
+                                <form class="auth-form" onsubmit="handleRegisterSubmit(); return false;">
+                                    <div class="input-group" id="groupName">
+                                        <label for="regName">Name</label>
+                                        <div class="input-icon-wrapper">
+                                            <i class="fa-solid fa-user"></i>
+                                            <input type="text" id="regName" placeholder="Your name" autocomplete="name">
+                                        </div>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="regEmail">Email</label>
+                                        <div class="input-icon-wrapper">
+                                            <i class="fa-solid fa-envelope"></i>
+                                            <input type="email" id="regEmail" placeholder="example@gmail.com" autocomplete="email">
+                                        </div>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="regPass">Password</label>
+                                        <div class="input-icon-wrapper">
+                                            <i class="fa-solid fa-lock"></i>
+                                            <input type="password" id="regPass" placeholder="Enter password" autocomplete="new-password">
+                                        </div>
+                                    </div>
+                                    <div class="input-group" id="groupRepeat">
+                                        <label for="regPassRepeat">Repeat Password</label>
+                                        <div class="input-icon-wrapper">
+                                            <i class="fa-solid fa-lock"></i>
+                                            <input type="password" id="regPassRepeat" placeholder="Repeat password" autocomplete="new-password">
+                                        </div>
+                                    </div>
+                                    <label class="checkbox-field" id="groupTerms">
+                                        <input type="checkbox" id="termsCheckbox">
+                                        <span class="checkbox-custom"></span>
+                                        I agree with <a href="javascript:void(0)" class="link-green">privacy policy</a>
+                                    </label>
+                                    <button type="submit" class="primary-btn">SIGN IN</button>
+                                </form>
+                                <p class="switch-text">Already have an account? <a href="#" class="link-green" onclick="toggleAuthMode(); return false;">Sign in</a></p>
+                                <div class="divider"><span>OR SIGN IN WITH OTHERS</span></div>
+                                <button type="button" class="social-btn facebook-btn"><i class="fa-brands fa-facebook-f"></i> Login with Facebook</button>
+                                <button class="google-btn"><i class="fab fa-google"></i> Login with Google</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="steps-section-wrapper">
+                        <div class="steps-heading">
+                            
+                            <p>Follow these quick steps to start earning and withdraw rewards easily.</p>
+                        </div>
+                        <div class="steps-section" id="stepsSectionBlock">
+                        <div class="step-card">
+                            <div class="step-badge">STEP 1</div>
+                            <h4>Create Account</h4>
+                            <p>Create an account to start earning points.</p>
+                        </div>
+                        <div class="step-card">
+                            <div class="step-badge">STEP 2</div>
+                            <h4>Complete Tasks</h4>
+                            <p>Complete easy tasks such as downloading apps to earn points.</p>
+                        </div>
+                        <div class="step-card">
+                            <div class="step-badge">STEP 3</div>
+                            <h4>Withdraw Rewards</h4>
+                            <p>Withdraw your earnings anytime for robux, giftcards or real money</p>
+                        </div>
+                    </div>
+
+                    <div class="withdraw-home-section">
+                        <div class="withdraw-home-heading">
+                            <h2>Available Withdraw Options</h2>
+                            <p>Withdraw methods </p>
+                        </div>
+                        <div class="withdraw-methods-panel">
+                            <h4>Available Withdraw Options</h4>
+                            <div class="withdraw-methods-scroller">
+                                <div class="withdraw-methods-track">
+                                    <div class="withdraw-method-item"><i class="fa-brands fa-apple"></i><span>Apple Pay</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-bitcoin"></i><span>Bitcoin</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-brands fa-paypal"></i><span>PayPal</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-coins"></i><span>Litecoin</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-building-columns"></i><span>Bank Transfer</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-brands fa-google-pay"></i><span>Google Pay</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-brands fa-cc-visa"></i><span>Visa</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-brands fa-cc-mastercard"></i><span>MasterCard</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-brands fa-amazon"></i><span>Amazon Pay</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-wallet"></i><span>USDT</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-brands fa-skrill"></i><span>Skrill</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-gift"></i><span>Gift Card</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-credit-card"></i><span>Payoneer</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-mobile-screen-button"></i><span>Mobile Money</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-wallet"></i><span>Zelle</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-money-bill-transfer"></i><span>Neteller</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-hand-holding-dollar"></i><span>Cash App</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-wallet"></i><span>Revolut</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-apple-whole"></i><span>Apple Pay</span></div>
+                                    <div class="withdraw-method-item"><i class="fa-solid fa-bitcoin"></i><span>Bitcoin</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <div class="earning-walls-section" id="earnWallsSection" style="display: none;">
+                        <h2>Live Earning Walls</h2>
+                        
+                        <h3 class="wall-section-title"><i class="fa-solid fa-star"></i> Featured Survey Partners</h3>
+                        <div class="partner-grid">
+                            <div class="partner-card" onclick="triggerWallPopup('Primewall')"><h5>Primewall</h5><p>Survey Provider</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('Cherrise')"><h5>Cherrise</h5><p>Top Survey</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('Bitlab')"><h5>Bitlab</h5><p>Instant Survey</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('CPX Research')"><h5>CPX Research</h5><p>High Payout</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('InBrain')"><h5>InBrain</h5><p>Custom Surveys</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('Pollfish')"><h5>Pollfish</h5><p>Fast Surveys</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('Yuno Surveys')"><h5>Yuno Surveys</h5><p>Daily Matches</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('TheoremReach')"><h5>TheoremReach</h5><p>Global Rewards</p></div>
+                        </div>
+
+                        <h3 class="wall-section-title"><i class="fa-solid fa-bolt"></i> Featured Offer Partners</h3>
+                        <div class="partner-grid">
+                            <div class="partner-card" onclick="triggerWallPopup('Time wall')"><h5>Time wall</h5><p>Click & Tasks</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('Lootably')"><h5>Lootably</h5><p>Apps & Videos</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('Adscendmedia')"><h5>Adscendmedia</h5><p>Offerwall</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('AyetStudios')"><h5>AyetStudios</h5><p>Premium Offers</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('RevUniverse')"><h5>RevUniverse</h5><p>Multi Tasks</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('OfferToro')"><h5>OfferToro</h5><p>Mobile Apps</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('HangMyAds')"><h5>HangMyAds</h5><p>App Installs</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('AdGate Media')"><h5>AdGate Media</h5><p>Easy Tasks</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('Monlix')"><h5>Monlix</h5><p>Ads & Offers</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup(' Wannads')"><h5>Wannads</h5><p>Top Offers</p></div>
+                            <div class="partner-card" onclick="triggerWallPopup('Notik')"><h5>Notik</h5><p>Offerwall & PBT</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tabOffers" class="tab-content" style="display: none;">
+                    <h2>Feature Offers List</h2>
+                    <div class="offers-display-list">
+                        <div class="offer-row-item" style="cursor: pointer;" onclick="completeOfferSimulation('Mafia City Mobile', 1.25)">
+                            <div class="o-logo-box"><i class="fa-solid fa-gamepad"></i></div>
+                            <div class="o-details"><h4>Mafia City Mobile</h4><p>Download and reach mansion level 15 (Click to complete)</p></div>
+                            <div class="o-reward-pts">+$1.25 USD</div>
+                        </div>
+                        <div class="offer-row-item" style="cursor: pointer;" onclick="completeOfferSimulation('TikTok App Install', 0.35)">
+                            <div class="o-logo-box"><i class="fa-brands fa-tiktok"></i></div>
+                            <div class="o-details"><h4>TikTok Mobile App</h4><p>Install and open the application for 1 minute</p></div>
+                            <div class="o-reward-pts">+$0.35 USD</div>
+                        </div>
+                        <div class="offer-row-item" style="cursor: pointer;" onclick="completeOfferSimulation('Cyberpunk 2077 Quiz', 0.60)">
+                            <div class="o-logo-box"><i class="fa-solid fa-clipboard-question"></i></div>
+                            <div class="o-details"><h4>Cyberpunk Gaming Survey</h4><p>Complete the feedback trivia questions correctly</p></div>
+                            <div class="o-reward-pts">+$0.60 USD</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tabPromo" class="tab-content" style="display: none;">
+                    <h2>Claim Promocode</h2>
+                    <div class="shadow-box" style="padding: 25px; background: #090f0b; border: 1px solid #14241a; border-radius: 8px;">
+                        <p style="color: #8fa395; margin-bottom: 15px;">Enter an active reward coupon code below to claim instant bonus money to your balance wallet.</p>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="promoInput" placeholder="Enter code here (e.g., MARS2026)" style="background:#050806; border:1px solid #14241a; padding:12px; color:#fff; border-radius:6px; flex:1;">
+                            <button onclick="validatePromoCode()" style="background:#24d16c; color:#000; font-weight:bold; border:none; padding:0 25px; border-radius:6px; cursor:pointer;">CLAIM CODE</button>
+                        </div>
+                        <p id="promoStatusMessage" style="font-size: 13px; margin-top: 12px; font-weight: bold;"></p>
+                    </div>
+                </div>
+
+                <div id="tabWithdraw" class="tab-content" style="display: none;">
+                    <h2 class="page-title">WITHDRAW METHOD</h2>
+                    <div class="withdraw-grid">
+                        <div class="withdraw-card" onclick="openWithdrawForm('LITECOIN (Crypto)')">
+                            <i class="fa-solid fa-litecoin-sign"></i><span>LITECOIN</span>
+                        </div>
+                        <div class="withdraw-card" onclick="openWithdrawForm('BITCOIN (Crypto)')">
+                            <i class="fa-brands fa-bitcoin"></i><span>BITCOIN</span>
+                        </div>
+                        <div class="withdraw-card" onclick="openWithdrawForm('PAYPAL')">
+                            <i class="fa-brands fa-paypal"></i><span>PAYPAL CASH</span>
+                        </div>
+                        <div class="withdraw-card" onclick="openWithdrawForm('BANK TRANSFER')">
+                            <i class="fa-solid fa-building-columns"></i><span>BANK TRANSFER</span>
+                        </div>
+                        <div class="withdraw-card" onclick="openWithdrawForm('GIFT CARD')">
+                            <i class="fa-solid fa-gift"></i><span>GIFT CARD</span>
+                        </div>
+                        <div class="withdraw-card" onclick="openWithdrawForm('APPLE PAY')">
+                            <i class="fa-brands fa-apple"></i><span>APPLE PAY</span>
+                        </div>
+                    </div>
+
+                    <div id="withdrawFormBox" class="withdraw-input-box" style="display: none; margin-top: 25px;">
+                        <h3>Withdrawal via: <span id="currentMethod" style="color:#24d16c;">None</span></h3>
+                        <div class="input-row" style="display:flex; gap:10px; margin-top:15px;">
+                            <input type="text" id="walletInput" placeholder="Enter Wallet Address or Account Details" style="flex:1;">
+                            <input type="number" id="amountInput" placeholder="Amount (USD)" style="width:150px;">
+                        </div>
+                        <button class="submit-withdraw-btn" onclick="processUserWithdrawal()" style="margin-top:15px;">Submit Cashout</button>
+                    </div>
+                </div>
+
+                <div id="tabHistory" class="tab-content" style="display: none;">
+                    <h2>Transactions Summary</h2>
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Method</th>
+                                <th>Details</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <tr>
+                                <td>#904122</td>
+                                <td>PAYPAL</td>
+                                <td>user_payout@gmail.com</td>
+                                <td>$10.00</td>
+                                <td><span class="status-badge approved">Approved</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="tabAccount" class="tab-content" style="display: none;">
+                    <div class="profile-top-id">ACCOUNT ID: <span id="profId">743540377</span></div>
+                    
+                    <div class="profile-main-card">
+                        <div class="p-avatar-box"><i class="fa-solid fa-user"></i></div>
+                        <div class="p-meta-box">
+                            <h2 id="pMainUser">Guest</h2>
+                            <p>Joined On: <span id="joinDateLabel">May 19, 2026</span></p>
+                        </div>
+                    </div>
+
+                    <div class="profile-stats-grid">
+                        <div class="p-stat-card"><div class="p-stat-icon"><i class="fa-solid fa-fingerprint"></i></div><div class="p-stat-info"><h5>ID</h5><p>743540377</p></div></div>
+                        <div class="p-stat-card"><div class="p-stat-icon icon-green"><i class="fa-solid fa-square-check"></i></div><div class="p-stat-info"><h5>OFFERS</h5><p id="boxOffers">0</p></div></div>
+                        <div class="p-stat-card"><div class="p-stat-icon icon-cyan"><i class="fa-solid fa-wallet"></i></div><div class="p-stat-info"><h5>EARNINGS</h5><p id="boxEarnings">$0.30</p></div></div>
+                    </div>
+
+                    <div class="profile-sub-nav">
+                        <button class="p-sub-btn active" id="subBtnProfile" onclick="toggleAccountSubTab('profile')">PROFILE</button>
+                        <button class="p-sub-btn" id="subBtnOffers" onclick="toggleAccountSubTab('offers')">OFFERS</button>
+                        <button class="p-sub-btn" id="subBtnDebt" onclick="toggleAccountSubTab('debt')">DEBT (WITHDRAW HISTORY)</button>
+                        <button class="p-sub-btn btn-danger" onclick="handleLogoutUser()">LOG OUT</button>
+                    </div>
+
+                    <div id="accountOffersBox" style="display: none; margin-top: 20px;">
+                        <h3>Your Completed Offers</h3>
+                        <div id="accountOffersList">
+                            <div class="empty-offers-box"><i class="fa-solid fa-folder-open"></i><p>You haven't completed any offers yet.</p></div>
+                        </div>
+                    </div>
+
+                    <div id="accountDebtBox" style="display: none; margin-top: 20px;">
+                        <h3>Withdrawal History Records</h3>
+                        <div class="shadow-box" style="padding:15px; margin-top:15px;">
+                            <table class="history-table" style="width:100%;">
+                                <thead><tr><th>ID</th><th>Method</th><th>Details</th><th>Amount</th><th>Status</th></tr></thead>
+                                <tbody id="accountDebtTableBody">
+                                    <tr><td colspan="5" style="text-align:center; color:#637b6b; padding:20px;">No cashouts submitted yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="profile-details-form shadow-box" id="accountProfileSettingsBox">
+                        <h3>PROFILE SETTINGS</h3>
+                        <div class="form-row-item">
+                            <label>USERNAME</label>
+                            <div class="form-input-action">
+                                <input type="text" id="usernameField" value="">
+                                <button class="btn-action btn-orange" onclick="changeUsernameProfile()">CHANGE</button>
+                            </div>
+                        </div>
+                        <div class="form-row-item"><label>EMAIL</label><div class="form-input-action"><input type="email" id="emailField" value="" readonly></div></div>
+                    </div>
+                </div>
+
+                <div id="tabAutoEarning" class="tab-content" style="display: none;"><div class="coming-soon-tab-box"><i class="fa-solid fa-robot"></i><h2>Auto Earn Panel</h2><p>This automated system is currently under development. Coming Soon!</p></div></div>
+                <div id="tabSocial" class="tab-content" style="display: none;"><div class="coming-soon-tab-box"><i class="fa-solid fa-share-nodes"></i><h2>Social Reward Wall</h2><p>Social task verification system is under review. Coming Soon!</p></div></div>
+                <div id="tabBoxes" class="tab-content" style="display: none;"><div class="coming-soon-tab-box"><i class="fa-solid fa-box-open"></i><h2>Loot Boxes Mystery</h2><p>Lucky crates opening feature will be live in the next release. Coming Soon!</p></div></div>
+                <div id="tabGiveaways" class="tab-content" style="display: none;"><div class="coming-soon-tab-box"><i class="fa-solid fa-gift"></i><h2>Hourly Giveaways</h2><p>Hourly prize distribution platform is coming soon. Stay tuned!</p></div></div>
+                <div id="tabRewards" class="tab-content" style="display: none;"><div class="coming-soon-tab-box"><i class="fa-solid fa-award"></i><h2>Daily Bonus Panel</h2><p>Daily streak claims manager dashboard is coming soon!</p></div></div>
+                <div id="tabLeaderboard" class="tab-content" style="display: none;"><div class="coming-soon-tab-box"><i class="fa-solid fa-trophy"></i><h2>Leaderboard Rankings</h2><p>Global top earners competition lists are calculation in progress. Coming Soon!</p></div></div>
+                <div id="tabAffiliates" class="tab-content" style="display: none;"><div class="coming-soon-tab-box"><i class="fa-solid fa-users"></i><h2>Affiliates Referral Network</h2><p>Multi-tier direct invitation commission panel is coming soon!</p></div></div>
+
+                <footer class="admin-footer">
+                    &copy; 2026 Mars Cash Network. All Rights Reserved. Development Managed By <span>Admin Mohammad Shakib</span>
+                </footer>
+
+            </main>
+        </div>
+
+        <aside class="chat-sidebar">
+            <div class="chat-header"><span class="online-dot"></span> 29 ONLINE <i class="fa-solid fa-message" style="margin-left: auto;"></i></div>
+            <div class="chat-messages" id="chatArea">
+                <div class="chat-msg"><h6>System_Mars:</h6><p>Welcome to Mars Cash Network Chat Area!</p></div>
+            </div>
+            <div class="chat-input-row">
+                <input type="text" id="msgInput" placeholder="Type a chat message and press Enter..." onkeypress="handleChatInput(event)">
+            </div>
+        </aside>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

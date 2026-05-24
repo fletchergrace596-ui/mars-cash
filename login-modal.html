@@ -1,0 +1,53 @@
+<!-- LOGIN MODAL OVERLAY -->
+<div id="loginModalOverlay" class="login-modal-overlay" style="display: none;">
+    <div class="login-modal-container">
+        <button class="modal-close-btn-x" onclick="closeLoginModal()">&times;</button>
+        <div class="auth-card">
+            <div class="auth-card-header">
+                <span class="auth-label">SIGN UP</span>
+                <h3>Create your account</h3>
+                <p>Join Mars Cash and start earning rewards with a premium secure login experience.</p>
+            </div>
+            <form class="auth-form" onsubmit="handleRegisterSubmit(); return false;">
+                <div class="input-group" id="groupName">
+                    <label for="regName">Name</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="regName" placeholder="Your name" autocomplete="name">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="regEmail">Email</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="regEmail" placeholder="example@gmail.com" autocomplete="email">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="regPass">Password</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="regPass" placeholder="Enter password" autocomplete="new-password">
+                    </div>
+                </div>
+                <div class="input-group" id="groupRepeat">
+                    <label for="regPassRepeat">Repeat Password</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="regPassRepeat" placeholder="Repeat password" autocomplete="new-password">
+                    </div>
+                </div>
+                <label class="checkbox-field" id="groupTerms">
+                    <input type="checkbox" id="termsCheckbox">
+                    <span class="checkbox-custom"></span>
+                    I agree with <a href="javascript:void(0)" class="link-green">privacy policy</a>
+                </label>
+                <button type="submit" class="primary-btn">SIGN IN</button>
+            </form>
+            <p class="switch-text">Already have an account? <a href="#" class="link-green" onclick="toggleAuthMode(); return false;">Sign in</a></p>
+            <div class="divider"><span>OR SIGN IN WITH OTHERS</span></div>
+            <button type="button" class="social-btn facebook-btn"><i class="fa-brands fa-facebook-f"></i> Login with Facebook</button>
+            <button class="google-btn"><i class="fa-brands fa-google"></i> Login with Google</button>
+        </div>
+    </div>
+</div>
